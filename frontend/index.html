@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: #0a0a0f;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: #111827;
+      padding: 20px 40px;
+      border-bottom: 1px solid #1f2937;
+    }
+
+    header h1 {
+      font-size: 24px;
+      color: #a78bfa;
+    }
+    header p {
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    /* Main layout */
+    .main {
+      display: flex;
+      height: calc(100vh - 73px);
+    }
+
+    /* Left panel - 1/3 width */
+    .left-panel {
+      width: 380px;
+      min-width: 380px;
+      background: #111827;
+      border-right: 1px solid #1f2937;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Right panel - rest of the space */
+    .right-panel {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Input section */
+    .input-section label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #9ca3af;
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 10px;
+      color: #f3f4f6;
+      padding: 14px;
+      font-size: 14px;
+      min-height: 120px;
+      resize: vertical;
+      outline: none;
+      font-family: inherit;
+    }
+
+    textarea:focus {
+      border-color: #a78bfa;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Agent cards */
+    .agents-section h3 {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #9ca3af;
+      margin-bottom: 12px;
+    }
+
+    .agent-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      transition: all 0.3s;
+    }
+
+    .agent-card.active {
+      border-color: #a78bfa;
+      background: #1e1b3a;
+    }
+
+    .agent-card.complete {
+      border-color: #10b981;
+      background: #1a2f26;
+    }
+
+    .agent-icon {
+      font-size: 20px;
+    }
+    .agent-name {
+      font-size: 14px;
+      font-weight: 600;
+      flex: 1;
+    }
+    .agent-status {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .agent-card.active .agent-status {
+      color: #a78bfa;
+    }
+    .agent-card.complete .agent-status {
+      color: #10b981;
+    }
+
+    /* Script output */
+    .output-section h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #f3f4f6;
+    }
+
+    #scriptOutput {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 24px;
+      font-family: "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.8;
+      color: #d1d5db;
+      white-space: pre-wrap;
+      min-height: 300px;
+    }
+
+    /* Evals */
+    .evals-section h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #f3f4f6;
+    }
+
+    .eval-scores {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .score-card {
+      flex: 1;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .score-label {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+
+    .score-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #a78bfa;
+    }
+
+    #evalFeedback {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 13px;
+      color: #9ca3af;
+      line-height: 1.7;
+    }
+  </style>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CineAgent — AI Video Script Studio</title>
+  </head>
+  <body>
+    <!-- Header -->
+    <header>
+      <h1>🎬 CineAgent</h1>
+      <p>AI-Powered Video Script Studio</p>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main">
+      <!-- LEFT: Input + Agent Status -->
+      <div class="left-panel">
+        <!-- Input Section -->
+        <div class="input-section">
+          <label>Your Script Request</label>
+          <textarea
+            id="requestInput"
+            placeholder="e.g. A 60-second TikTok about morning routines..."
+          >
+          </textarea>
+          <button id="generateBtn" onclick="startGeneration()">
+            ✨ Generate Script
+          </button>
+        </div>
+
+        <!-- Agent Status -->
+        <div class="agents-section">
+          <h3>Agent Pipeline</h3>
+          <div class="agent-card" id="card-script_agent">
+            <span class="agent-icon">✍️</span>
+            <span class="agent-name">Script Agent</span>
+            <span class="agent-status" id="status-script_agent"
+              >Waiting...</span
+            >
+          </div>
+          <div class="agent-card" id="card-tool_runner">
+            <span class="agent-icon">🔧</span>
+            <span class="agent-name">Tool Runner</span>
+            <span class="agent-status" id="status-tool_runner">Waiting...</span>
+          </div>
+          <div class="agent-card" id="card-creative_director">
+            <span class="agent-icon">🎨</span>
+            <span class="agent-name">Creative Director</span>
+            <span class="agent-status" id="status-creative_director"
+              >Waiting...</span
+            >
+          </div>
+          <div class="agent-card" id="card-title_agent">
+            <span class="agent-icon">🏷️</span>
+            <span class="agent-name">Title Agent</span>
+            <span class="agent-status" id="status-title_agent">Waiting...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Output + Evals -->
+      <div class="right-panel">
+        <!-- Script Output -->
+        <div class="output-section">
+          <h3>📄 Live Script Output</h3>
+          <div id="scriptOutput">Waiting for generation to start...</div>
+        </div>
+
+        <!-- Evals Panel -->
+        <div class="evals-section" id="evalsPanel" style="display: none">
+          <h3>📊 Evaluation Results</h3>
+          <div class="eval-scores">
+            <div class="score-card">
+              <div class="score-label">Trajectory</div>
+              <div class="score-value" id="trajectoryScore">-</div>
+            </div>
+            <div class="score-card">
+              <div class="score-label">Tool Accuracy</div>
+              <div class="score-value" id="toolScore">-</div>
+            </div>
+            <div class="score-card">
+              <div class="score-label">Quality</div>
+              <div class="score-value" id="qualityScore">-</div>
+            </div>
+          </div>
+          <div id="evalFeedback"></div>
+        </div>
+      </div>
+    </div>
+  </body>
+  <script>
+    let currentEventSource = null;
+    let scriptBuffer = "";
+
+    function resetUI() {
+      // Clear script output
+      scriptBuffer = "";
+      document.getElementById("scriptOutput").textContent = "Generating...";
+
+      // Reset all agent cards
+      const agents = [
+        "script_agent",
+        "tool_runner",
+        "creative_director",
+        "title_agent",
+      ];
+      agents.forEach((agent) => {
+        const card = document.getElementById(`card-${agent}`);
+        const status = document.getElementById(`status-${agent}`);
+        card.classList.remove("active", "complete");
+        status.textContent = "Waiting...";
+      });
+
+      // Hide evals panel
+      document.getElementById("evalsPanel").style.display = "none";
+    }
+
+    function setAgentActive(agentName) {
+      const card = document.getElementById(`card-${agentName}`);
+      const status = document.getElementById(`status-${agentName}`);
+      if (!card) return;
+      card.classList.add("active");
+      card.classList.remove("complete");
+      status.textContent = "Working...";
+    }
+
+    function setAgentComplete(agentName) {
+      const card = document.getElementById(`card-${agentName}`);
+      const status = document.getElementById(`status-${agentName}`);
+      if (!card) return;
+      card.classList.remove("active");
+      card.classList.add("complete");
+      status.textContent = "Done ✓";
+    }
+
+    function showEvals(evals) {
+      document.getElementById("evalsPanel").style.display = "block";
+      document.getElementById("trajectoryScore").textContent =
+        (evals.evaluate_trajectory.score * 100).toFixed(0) + "%";
+      document.getElementById("toolScore").textContent =
+        (evals.tool_accuracy.accuracy * 100).toFixed(0) + "%";
+      document.getElementById("qualityScore").textContent =
+        evals.output_quality.scores.overall + "/10";
+      document.getElementById("evalFeedback").textContent =
+        evals.output_quality.feedback;
+    }
+
+    async function startGeneration() {
+      const request = document.getElementById("requestInput").value.trim();
+      if (!request) {
+        alert("Please enter a request!");
+        return;
+      }
+
+      // Step 1: Reset UI + disable button
+      resetUI();
+      const btn = document.getElementById("generateBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Generating...";
+
+      // Step 2: Close any existing SSE connection
+      if (currentEventSource) currentEventSource.close();
+
+      // Step 3: Open SSE connection
+      const url = `http://127.0.0.1:8000/generate/stream?request=${encodeURIComponent(request)}`;
+      currentEventSource = new EventSource(url);
+
+      // Step 4: Handle events
+      currentEventSource.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+
+        switch (data.type) {
+          case "run_started":
+            console.log("Pipeline started!");
+            break;
+
+          case "agent_start":
+            if (data.agent && !data.agent.startsWith("__")) {
+              setAgentActive(data.agent);
+            }
+            break;
+
+          case "token":
+            // Append token to script buffer word by word
+            scriptBuffer += data.token;
+            document.getElementById("scriptOutput").textContent = scriptBuffer;
+            break;
+
+          case "tool_call":
+            const activeCard = document.querySelector(
+              ".agent-card.active .agent-status",
+            );
+            if (activeCard)
+              activeCard.textContent = `🔧 Calling ${data.tool}...`;
+            break;
+
+          case "tool_result":
+            const doneCard = document.querySelector(
+              ".agent-card.active .agent-status",
+            );
+            if (doneCard) doneCard.textContent = `✅ ${data.tool} complete`;
+            break;
+
+          case "run_finished":
+            // Mark all agents complete
+            setAgentComplete("script_agent");
+            setAgentComplete("tool_runner");
+            setAgentComplete("creative_director");
+            setAgentComplete("title_agent");
+
+            // Re-enable button
+            btn.disabled = false;
+            btn.textContent = "✨ Generate Script";
+
+            // Fetch evals from the regular endpoint
+            fetchEvals(request);
+
+            currentEventSource.close();
+            break;
+
+          case "error":
+            document.getElementById("scriptOutput").textContent =
+              `Error: ${data.message}`;
+            btn.disabled = false;
+            btn.textContent = "✨ Generate Script";
+            break;
+        }
+      };
+
+      currentEventSource.onerror = () => {
+        btn.disabled = false;
+        btn.textContent = "✨ Generate Script";
+        currentEventSource.close();
+      };
+    }
+
+    async function fetchEvals(request) {
+      try {
+        const response = await fetch("http://127.0.0.1:8000/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ request: request }),
+        });
+        const data = await response.json();
+        showEvals(data);
+      } catch (e) {
+        console.error("Eval fetch failed:", e);
+      }
+    }
+  </script>
+</html>
